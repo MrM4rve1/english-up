@@ -1,5 +1,7 @@
 # Как дать доступ к English Up через GitHub Pages
 
+Если сайт уже опубликован, следуйте инструкции [UPDATE_V17.md](UPDATE_V17.md), не создавайте новый репозиторий.
+
 ## 1. Безопасность перед публикацией
 
 **Никогда не добавляйте в GitHub файл `.env.local`.** В этой версии он не используется. Если раньше вы показывали OpenAI API-ключ в чате, отзовите его на https://platform.openai.com/api-keys. Нулевой баланс не делает ключ безопасным.
@@ -8,7 +10,7 @@
 
 ## 2. Подготовка на Windows
 
-1. Распакуйте ZIP `english-up-v16-github-pages.zip`.
+1. Распакуйте ZIP `english-up-v17-word-solitaire.zip`.
 2. Откройте папку `english-up` внутри архива: непосредственно в ней должны лежать `package.json`, `app`, `components`, `lib`, `.github` и `next.config.mjs`.
 3. Скопируйте эти файлы в вашу рабочую папку `C:\Users\nikit\OneDrive\Desktop\english-up` с заменой, предварительно сделав резервную копию и экспортировав прогресс.
 4. Не копируйте старый `.env.local` в репозиторий; он не нужен. Не отправляйте `node_modules` или `.next`.
@@ -18,7 +20,7 @@
 1. Установите GitHub Desktop с https://desktop.github.com/ и войдите в аккаунт GitHub.
 2. Выберите `File` → `Add local repository`, укажите папку `C:\Users\nikit\OneDrive\Desktop\english-up`.
 3. Если приложение предложит создать репозиторий из этой папки, согласитесь. Ветка должна называться `main`.
-4. Сделайте `Commit to main` с сообщением вроде `English Up 16.0`.
+4. Сделайте `Commit to main` с сообщением вроде `English Up 17.0`.
 5. Нажмите `Publish repository`. Для обычного публичного сайта выберите `Public`. Проект будет размещён в созданном репозитории, например `english-up`.
 6. В браузере откройте репозиторий → `Settings` → `Pages` → `Source: GitHub Actions`.
 7. Перейдите в `Actions`. Workflow `Deploy English Up to GitHub Pages` выполнит сборку и публикацию автоматически при отправке в `main`.
