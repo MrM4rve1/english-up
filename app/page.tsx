@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import {AnimatePresence,motion} from 'framer-motion';
 import {
  ArrowRight,BarChart3,BookOpen,Bookmark,Brain,BriefcaseBusiness,CheckCircle2,ChevronRight,CalendarDays,
- Clock3,Download,Flame,GraduationCap,House,Languages,Menu,MessageCircle,Moon,
+ Clock3,Download,Flame,Gamepad2,GraduationCap,House,Languages,Menu,MessageCircle,Moon,
  RotateCcw,Settings,ShieldCheck,Star,Sun,Upload,Volume2,X
 } from 'lucide-react';
 import {lessons,words,Lesson,Question,Word} from '../lib/content';
@@ -12,6 +12,7 @@ import type {GrammarRule,RuleTask} from '../lib/grammar-reference';
 import {dayKey,currentStreak,initial,load,nextReview,normalizeProfile,persist,mergeSkillResult,skillPass,Profile,Level} from '../lib/storage';
 import {GrammarCourse,LEVELS,sayEnglish} from '../components/grammar';
 import {Vocabulary} from '../components/vocabulary';
+import {WordSolitaire} from '../components/word-solitaire';
 import {dailyPlan,weakestLesson} from '../lib/daily-plan';
 import {TensesPractice} from '../components/tenses-trainer';
 import {ErrorReview} from '../components/error-review';
@@ -33,13 +34,14 @@ import {achievements} from '../lib/achievements';
 import type {AssessmentResult} from '../lib/assessments';
 import {americanUnits,workUnits,type ScenarioUnit,type Phrase,type UnitQuestion} from '../lib/life-work-content';
 
-type Tab='home'|'grammar'|'reference'|'words'|'reading'|'listening'|'tenses'|'work'|'america'|'stats'|'calendar'|'errors'|'settings'|'dialogues'|'assessment';
+type Tab='home'|'grammar'|'reference'|'words'|'reading'|'listening'|'tenses'|'work'|'america'|'stats'|'calendar'|'errors'|'settings'|'dialogues'|'assessment'|'games';
 const menus=[
  {id:'home' as Tab,title:'Главная',Icon:House},
  {id:'grammar' as Tab,title:'Грамматика',Icon:BookOpen},
  {id:'reference' as Tab,title:'Справочник правил',Icon:Bookmark},
  {id:'assessment' as Tab,title:'Проверка уровня',Icon:GraduationCap},
  {id:'words' as Tab,title:'Новые слова',Icon:Languages},
+ {id:'games' as Tab,title:'Игры',Icon:Gamepad2},
  {id:'reading' as Tab,title:'Чтение',Icon:BookOpen},
  {id:'listening' as Tab,title:'Аудирование',Icon:Volume2},
  {id:'tenses' as Tab,title:'Тренажёр времён',Icon:Clock3},
@@ -180,7 +182,7 @@ export default function Page(){
  finally{if(importRef.current)importRef.current.value='';}}
  if(!ready)return <div className="min-h-screen grid place-items-center font-bold">Загрузка English Up…</div>;
  return <div className="min-h-screen md:flex">
-  <aside className={`side-nav w-[266px] shrink-0 md:min-h-screen p-5 md:sticky md:top-0 md:h-screen md:overflow-y-auto ${mobile?'fixed inset-y-0 left-0 z-50 shadow-2xl':'hidden md:block'}`}>
+  <aside className={`side-nav w-[266px] shrink-0 md:min-h-screen p-5 md:sticky md:top-0 md:h-screen overflow-y-auto ${mobile?'fixed inset-y-0 left-0 z-50 shadow-2xl':'hidden md:block'}`}>
    <div className="flex items-center justify-between mb-7"><button className="font-black text-2xl tracking-tight text-indigo-600 dark:text-indigo-300" onClick={()=>navigate('home')}>✦ English <span className="text-slate-900 dark:text-white">Up</span></button><button className="md:hidden text-slate-700 dark:text-white" onClick={()=>setMobile(false)} aria-label="Закрыть меню"><X/></button></div>
    <div className="text-xs font-bold text-slate-500 dark:text-slate-300 uppercase tracking-widest mb-2 px-3">Моя школа</div>
    <nav className="space-y-1" aria-label="Главное меню">{menus.map(({id,title,Icon})=><button key={id} className={`nav-item ${tab===id?'active':''}`} onClick={()=>navigate(id)} aria-current={tab===id?'page':undefined}><Icon size={19}/><span>{title}</span></button>)}</nav>
@@ -198,6 +200,7 @@ export default function Page(){
      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">{[[<Languages key="l"/>,learned,'Слов в повторении'],[<BookOpen key="b"/>,done,'Завершено уроков'],[<Clock3 key="c"/>,due,'Слов на повторение'],[<Star key="s"/>,profile.xp,'Получено XP']].map(([Icon,value,label],i)=><div className="panel p-5" key={i}><div className="text-indigo-600 dark:text-indigo-300 mb-4">{Icon}</div><div className="text-3xl font-black">{value}</div><div className="muted text-sm mt-2">{label}</div></div>)}</div>
      <button className="panel w-full p-4 text-left flex items-center justify-between gap-3 hover:border-indigo-500" onClick={()=>navigate('calendar')}><span><CalendarDays size={18} className="inline mr-2 text-indigo-600 dark:text-indigo-300"/><b>Учебный календарь</b><span className="muted text-sm block mt-1">Отметки занятий, ежедневный план и история XP</span></span><ArrowRight size={18}/></button>
      {dueErrors(profile.errors,profile.errorReviews).length>0&&<button className="w-full panel p-4 text-left flex flex-wrap items-center justify-between gap-3 hover:border-indigo-500" onClick={()=>navigate('errors')}><span className="font-bold"><RotateCcw size={17} className="inline mr-2 text-indigo-600 dark:text-indigo-300"/>Ошибки для повторения: {dueErrors(profile.errors,profile.errorReviews).length}</span><span className="text-indigo-700 dark:text-indigo-300 font-semibold">Начать повторение →</span></button>}
+     <button className="panel p-4 w-full text-left flex justify-between items-center gap-3 hover:border-indigo-400" onClick={()=>navigate('games')}><span><Gamepad2 size={20} className="inline mr-2 text-indigo-600 dark:text-indigo-300"/><b>Word Solitaire — словесный пасьянс</b><span className="muted text-sm block mt-1">1 917 слов и выражений · A1–C1 · учи английский играя</span></span><ChevronRight size={20} className="shrink-0"/></button>
      <button className="panel p-4 w-full text-left flex justify-between items-center gap-3 hover:border-indigo-400" onClick={()=>navigate('reference')}><span><b>📚 Справочник английских правил</b><span className="muted text-sm block mt-1">Артикли, местоимения, предлоги, похожие слова · поиск и практика</span></span><ArrowRight size={20}/></button>
      <button className="panel p-4 w-full text-left flex justify-between items-center gap-3 hover:border-indigo-400" onClick={()=>navigate('assessment')}><span><b>🎯 Проверь свой уровень</b><span className="muted text-sm block mt-1">Диагностика A1–B2, пробный экзамен и разбор результатов</span></span><ArrowRight size={20}/></button>
      <div className="grid lg:grid-cols-[1.15fr_.85fr] gap-5"><section className="panel p-6"><div className="flex items-center justify-between"><h2 className="font-extrabold text-xl">План на сегодня</h2><span className="tag">{profile.dailyMinutes} минут</span></div><p className="muted text-sm mt-2 mb-4">План рекомендуемых занятий на {profile.dailyMinutes} минут. Дела отмечаются вручную, чтобы ты мог выбрать комфортный темп.</p><div className="h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden mb-3"><div className="h-full bg-emerald-500" style={{width:`${plan.length?finishedToday.filter(id=>plan.some(p=>p.id===id)).length/plan.length*100:0}%`}}/></div><p className="muted text-xs mb-2">Отмечено {finishedToday.filter(id=>plan.some(p=>p.id===id)).length} из {plan.length}</p>{plan.map((item,i)=><div key={item.id} className="flex items-center gap-3 py-3 border-b border-slate-100 dark:border-slate-700 last:border-0"><label className="flex items-center gap-2 cursor-pointer" title="Отметить как выполненное"><input type="checkbox" checked={finishedToday.includes(item.id)} onChange={()=>toggleTask(item.id)} aria-label={'Отметить '+item.title}/></label><button className="flex items-center gap-3 flex-1 text-left" onClick={()=>openTask(item)}><span className="w-10 h-10 grid place-items-center rounded-xl bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-200 font-black shrink-0">{i+1}</span><span className="flex-1"><b className="block">{item.title}</b><span className="muted text-sm">{item.description} · {item.minutes} мин.</span></span><ArrowRight className="text-indigo-500 shrink-0" size={18}/></button></div>)}</section>
@@ -210,6 +213,7 @@ export default function Page(){
     {tab==='assessment'&&<AssessmentCenter results={profile.assessments} onResult={saveAssessment} onOpenDialogue={()=>navigate('dialogues')} onChooseLevel={level=>{update({level});navigate('grammar',level);}}/>}
     {tab==='reference'&&<GrammarReference results={profile.ruleResults} favorites={profile.ruleFavorites} onFavorite={toggleRuleFavorite} onFinish={saveRuleResult} onMistake={recordRuleMistake} requestedRule={requestedRule} onOpenCourse={level=>navigate('grammar',level)}/>}
     {tab==='grammar'&&<GrammarCourse onOpenReference={()=>navigate('reference')} lessons={lessons} currentLevel={profile.level} focusLevel={focusLevel} completed={profile.completed} selected={selectedLesson} onSelect={chooseLesson} onBack={()=>setSelectedLesson(null)} onAnswer={logAnswer} onFinish={finishLesson}/>}
+    {tab==='games'&&<WordSolitaire/>}
     {tab==='words'&&<Vocabulary profile={profile} onChange={update} onGrade={gradeWord}/>}
     {tab==='reading'&&<ReadingSkills level={profile.level} results={profile.skillResults} onComplete={saveSkill} onSaveWord={saveGlossaryWord}/>}
     {tab==='listening'&&<ListeningSkills level={profile.level} results={profile.skillResults} onComplete={saveSkill} practice={profile.listeningPractice} onPractice={(id,accuracy)=>setProfile(p=>{const prev=p.listeningPractice[id];return {...p,listeningPractice:{...p.listeningPractice,[id]:{attempts:(prev?.attempts||0)+1,best:Math.max(prev?.best||0,accuracy),at:Date.now()}}};})}/>}
